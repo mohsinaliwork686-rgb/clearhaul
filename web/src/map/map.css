@@ -79,3 +79,6 @@
   height: 28px;
   font-size: 18px;
 }
+.maplibregl-popup {
+  z-index: 2; /* above the route badges */
+}
