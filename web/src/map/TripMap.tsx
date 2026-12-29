@@ -16,7 +16,8 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import './map.css'
 import type { Corridor, Measure, Plan, Trip } from '../api'
-import { routeName } from '../format'
+import { duration, routeName, whole } from '../format'
+import { LEVELS } from '../risk'
 import { CheckpointDetails } from './CheckpointDetails'
 import { HeatOverlay } from './HeatOverlay'
 import { addTripLayers, clearSpot, firstLabel, showRoutes, showTruck } from './layers'
@@ -110,6 +111,7 @@ export default function TripMap(props: Props) {
     const bounds = new LngLatBounds()
     for (const route of plan.routes)
       for (const stretch of route.stretches) for (const point of stretch.line) bounds.extend(point)
+    map.resize() // the bar below the map has just appeared
     map.fitBounds(bounds, { padding: { top: 72, bottom: 48, left: 80, right: 80 }, duration: 900 })
   }, [map, plan])
 
@@ -119,8 +121,14 @@ export default function TripMap(props: Props) {
       const others = plan.routes.filter((other) => other !== route)
       const badge = document.createElement('button')
       badge.className = route.id === selected ? 'route-badge chosen' : 'route-badge'
-      badge.textContent = String(route.rank)
-      badge.ariaLabel = `Route ${route.rank}, ${routeName(route)}`
+      const worst = document.createElement('span')
+      worst.className = 'worst'
+      worst.style.setProperty('--risk', LEVELS[route.worst].color)
+      worst.textContent = LEVELS[route.worst].label
+      const rank = document.createElement('b')
+      rank.textContent = String(route.rank)
+      badge.append(rank, duration(route.seconds), worst)
+      badge.title = `Route ${route.rank}: ${routeName(route)}, ${whole(route.miles)} miles`
       badge.onclick = (event) => {
         event.stopPropagation()
         actions.current.onSelect(route.id)

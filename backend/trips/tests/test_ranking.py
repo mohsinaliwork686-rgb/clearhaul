@@ -1,6 +1,6 @@
 import pytest
 
-from trips.ranking import Exposure, duration_text, explain, measure, rank, stretches
+from trips.ranking import Exposure, duration_text, explain, measure, rank, stretches, whole_miles
 from trips.risk import Risk
 
 L, M, H, S, N = Risk
@@ -58,3 +58,7 @@ def test_duration_text():
         "2 h",
         "3 h 21 min",
     ]
+
+
+def test_a_short_stretch_still_counts():
+    assert [whole_miles(m) for m in (0, 0.3, 1.4, 12.6)] == [0, 1, 1, 13]

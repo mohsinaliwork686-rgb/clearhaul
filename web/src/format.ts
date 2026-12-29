@@ -15,6 +15,11 @@ const DATE_TIME = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
+/** "2:14 PM" */
+export function timeOnly(unix: number, utcOffset: number): string {
+  return dayTime(unix, utcOffset).slice(4)
+}
+
 /** "Thu 2:14 PM" */
 export function dayTime(unix: number, utcOffset: number): string {
   return DAY_TIME.format((unix + utcOffset) * 1000).replace(',', '')

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from .errors import TripError
-from .ranking import explain, measure, rank, stretches
+from .ranking import explain, measure, rank, stretches, whole_miles
 from .risk import Assessment, Risk, Weather, assess
 from .routing import Route, find_routes, sides
 from .track import Point, simplify
@@ -131,7 +131,7 @@ def _route(i, place, route, side, marks, checkpoints, exposure) -> dict:
         "arrives": route.arrives.isoformat(),
         "worst": exposure.worst,
         "average_risk": round(exposure.average, 2),
-        "risk_miles": [round(exposure.miles[risk], 1) for risk in Risk],
+        "risk_miles": [whole_miles(exposure.miles[risk]) for risk in Risk],
         "stretches": [
             {
                 "from_mile": round(start, 1),

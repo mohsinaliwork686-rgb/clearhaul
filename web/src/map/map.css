@@ -1,21 +1,52 @@
+/* A route's summary on the map: rank, drive time and the worst risk on the way. */
 .route-badge {
-  width: 26px;
-  height: 26px;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 9px 2px 2px;
   border: 2px solid #12344d;
-  border-radius: 50%;
+  border-radius: 15px;
   background: #fff;
-  color: #12344d;
-  font: 700 14px/1 'Overpass Variable', sans-serif;
+  color: #1d2733;
+  font: 600 13px/1 'Overpass Variable', sans-serif;
+  white-space: nowrap;
   cursor: pointer;
 }
-.route-badge.chosen {
+.route-badge b {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
   background: #12344d;
   color: #fff;
+}
+.route-badge.chosen {
+  z-index: 1;
+  background: #12344d;
+  color: #fff;
+}
+.route-badge.chosen b {
+  background: #fff;
+  color: #12344d;
+}
+.route-badge .worst::before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 3px;
+  background: var(--risk);
+  content: '';
 }
 .route-badge:focus-visible {
   outline: 3px solid #4a90c4;
   outline-offset: 2px;
+}
+@media (max-width: 599px) {
+  .route-badge .worst {
+    display: none;
+  }
 }
 .end-pin {
   padding: 4px 10px 3px;

@@ -63,8 +63,7 @@ const place = (label: string, lat: number, lon: number, timezone: string): Place
 export function examples(): Trip[] {
   const cheyenne = place('Cheyenne, WY', 41.13998, -104.82025, 'America/Denver')
   const saltLake = place('Salt Lake City, UT', 40.76078, -111.89105, 'America/Denver')
-  const chicago = place('Chicago, IL', 41.85003, -87.65005, 'America/Chicago')
-  const denver = place('Denver, CO', 39.73915, -104.9847, 'America/Denver')
+  const sacramento = place('Sacramento, CA', 38.58157, -121.4944, 'America/Los_Angeles')
   const seattle = place('Seattle, WA', 47.60621, -122.33207, 'America/Los_Angeles')
   const billings = place('Billings, MT', 45.78329, -108.50069, 'America/Denver')
   const trip = (origin: Place, destination: Place, loadLb: number, every: number): Trip => ({
@@ -75,8 +74,8 @@ export function examples(): Trip[] {
     every,
   })
   return [
-    trip(cheyenne, saltLake, 42_000, 10),
-    trip(chicago, denver, 35_000, 25),
+    trip(sacramento, saltLake, 42_000, 10),
+    trip(cheyenne, saltLake, 35_000, 10),
     trip(seattle, billings, 44_000, 25),
   ]
 }

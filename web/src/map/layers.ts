@@ -1,6 +1,7 @@
 import type { FeatureCollection, LineString, Point } from 'geojson'
 import type { ExpressionSpecification, GeoJSONSource, Map as MapView } from 'maplibre-gl'
 import type { Plan, Route } from '../api'
+import { timeOnly } from '../format'
 import { LEVELS } from '../risk'
 
 const NOTHING: FeatureCollection = { type: 'FeatureCollection', features: [] }
@@ -77,6 +78,24 @@ export function addTripLayers(map: MapView): void {
       ] as ExpressionSpecification,
     },
   })
+  // Arrival times on the chosen route. The map leaves out the ones that don't fit, so the closer
+  // you zoom in, the more of them show.
+  map.addLayer({
+    id: 'arrival-times',
+    type: 'symbol',
+    source: 'checkpoints',
+    filter: ['get', 'chosen'],
+    layout: {
+      'text-field': ['get', 'time'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': 11.5,
+      'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+      'text-radial-offset': 0.9,
+      'text-padding': 6,
+      'symbol-sort-key': ['get', 'turn'],
+    },
+    paint: { 'text-color': '#12344d', 'text-halo-color': '#fff', 'text-halo-width': 1.8 },
+  })
   map.addLayer({
     id: 'truck',
     type: 'circle',
@@ -102,10 +121,20 @@ export function showRoutes(map: MapView, plan: Plan | null, selected: string | n
         geometry: { type: 'LineString', coordinates: line },
       })
     }
-    route.checkpoints.forEach(({ risk, lon, lat }, index) =>
+    route.checkpoints.forEach(({ risk, lon, lat, arrives_unix, utc_offset }, index) =>
       points.features.push({
         type: 'Feature',
-        properties: { ...shared, risk, index },
+        properties: {
+          ...shared,
+          risk,
+          index,
+          time: timeOnly(arrives_unix, utc_offset),
+          // The end and every eighth time get their place first, then every fourth, and so on.
+          turn:
+            index === route.checkpoints.length - 1
+              ? 0
+              : [8, 4, 2, 1].findIndex((step) => index % step === 0),
+        },
         geometry: { type: 'Point', coordinates: [lon, lat] },
       }),
     )

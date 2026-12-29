@@ -1,6 +1,5 @@
 """Which route is best, in the order the brief gives."""
 
-import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -44,19 +43,24 @@ def stretches(marks: Sequence[float], risks: Sequence[Risk]) -> list[tuple[float
     return joined
 
 
+def whole_miles(miles: float) -> int:
+    """Rounded, but a short stretch never disappears: 0.3 miles is 1, not 0."""
+    return max(round(miles), 1) if miles > 0 else 0
+
+
 def rank(routes: Sequence[Exposure]) -> list[int]:
     """Best first: fewest Severe miles, fewest High miles, lowest average risk, shortest time.
 
-    The brief doesn't rank No Travel miles, so they go in front of Severe. Values are rounded the
-    way the page shows them, so the order can be checked by reading the cards.
+    The brief doesn't rank No Travel miles, so they go in front of Severe. The values are the ones
+    on the page, so the order can be checked by reading the cards.
     """
 
     def score(i: int) -> tuple:
         route = routes[i]
         return (
-            math.ceil(route.miles[Risk.NO_TRAVEL]),  # any stretch at all counts
-            round(route.miles[Risk.SEVERE]),
-            round(route.miles[Risk.HIGH]),
+            whole_miles(route.miles[Risk.NO_TRAVEL]),
+            whole_miles(route.miles[Risk.SEVERE]),
+            whole_miles(route.miles[Risk.HIGH]),
             round(route.average, 2),
             route.hours,
         )
@@ -76,7 +80,7 @@ def explain(best: Exposure, others: Sequence[Exposure]) -> str:
         time = f"It takes {duration_text(best.hours - fastest.hours)} longer than the fastest."
 
     for risk in (Risk.NO_TRAVEL, Risk.SEVERE, Risk.HIGH):
-        ours, theirs = round(best.miles[risk]), round(second.miles[risk])
+        ours, theirs = whole_miles(best.miles[risk]), whole_miles(second.miles[risk])
         if ours != theirs:
             return f"Fewest {risk.label} miles: {ours}, and {theirs} on the next best. {time}"
     if round(best.average, 2) != round(second.average, 2):
