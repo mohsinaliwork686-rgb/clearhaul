@@ -133,7 +133,7 @@ def test_two_routes_on_the_same_road_say_which_is_which(services, post, departs)
         tomtom_route(departs, [(41.0, -105.0), (42.5, -107.0), (41.0, -109.0)], 5, 290, "I-80"),
         tomtom_route(departs, [(41.0, -105.0), (39.0, -107.0), (41.0, -109.0)], 6, 320, "US-40"),
     ]
-    assert [r["side"] for r in post().json()["routes"]] == ["further south", "further north", ""]
+    assert [r["side"] for r in post().json()["routes"]] == ["southern", "northern", ""]
 
 
 def test_changing_the_sampling_distance_keeps_the_routes(services, post):

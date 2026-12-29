@@ -51,14 +51,15 @@ def _cells(lines: Sequence[Sequence[Point]]) -> tuple[float, list[tuple[int, int
         }
         beside = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
         cells = {(row + i, col + j) for row, col in on_road for i, j in beside}
-        cells |= _holes(cells)
+        while holes := _holes(cells):
+            cells |= holes
         if len(cells) <= MAX_CELLS:
             return grid, sorted(cells)
         grid = round(grid * 1.08, 4)
 
 
 def _holes(cells: set[tuple[int, int]]) -> set[tuple[int, int]]:
-    """Single gaps between two routes, which would look like missing weather on the map."""
+    """Narrow gaps between two routes, which would look like missing weather on the map."""
     sides = ((1, 0), (-1, 0), (0, 1), (0, -1))
     beside = {(row + i, col + j) for row, col in cells for i, j in sides} - cells
     return {

@@ -36,9 +36,9 @@ export function duration(seconds: number): string {
   return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`
 }
 
-/** "I-90 E and US-12 E", or "I-90 E, further north" */
+/** "I-90 E and US-12 E", or "I-90 E, the northern way" */
 export function routeName({ roads, side }: { roads: string[]; side: string }): string {
-  return roads.join(' and ') + (side && `, ${side}`)
+  return roads.join(' and ') + (side && `, the ${side} way`)
 }
 
 export function whole(value: number): string {

@@ -4,7 +4,6 @@ import logging
 import math
 from dataclasses import dataclass
 from datetime import datetime
-from statistics import fmean
 
 import httpx
 from django.conf import settings
@@ -83,7 +82,7 @@ def shared_road(a: Track, b: Track) -> float:
 
 
 def sides(routes: list[Route]) -> list[str]:
-    """For routes on the same main roads, how to tell them apart: "further north" and so on."""
+    """Tells routes on the same main roads apart: "northern", "southern" and so on, or ""."""
     result = []
     for route in routes:
         same = [r for r in routes if r is not route and r.roads == route.roads]
@@ -92,18 +91,20 @@ def sides(routes: list[Route]) -> list[str]:
 
 
 def _side_of(track: Track, others: list[Track]) -> str:
-    """Which way the middle of the track lies from the middle of the others."""
+    """Which way the track lies from the others, at the point where they are furthest apart."""
 
-    def middle(tracks: list[Track]) -> Point:
-        places = [t.position(t.length * n / 60) for t in tracks for n in range(61)]
-        return fmean(lat for lat, _ in places), fmean(lon for _, lon in places)
+    def places(t: Track) -> list[Point]:
+        return [t.position(t.length * n / 60) for n in range(61)]
 
-    here, there = middle([track]), middle(others)
+    ours, theirs = places(track), [p for other in others for p in places(other)]
+    pairs = [(p, min(theirs, key=lambda q: miles_between(p, q))) for p in ours]
+    pairs += [(min(ours, key=lambda q: miles_between(p, q)), p) for p in theirs]
+    here, there = max(pairs, key=lambda pair: miles_between(*pair))
     north = here[0] - there[0]
     east = (here[1] - there[1]) * math.cos(math.radians(here[0]))
     if abs(north) >= abs(east):
-        return "further north" if north > 0 else "further south"
-    return "further east" if east > 0 else "further west"
+        return "northern" if north > 0 else "southern"
+    return "eastern" if east > 0 else "western"
 
 
 def _side_points(track: Track) -> list[Point]:

@@ -19,7 +19,7 @@ def _read_env_file(path: Path) -> None:
 _read_env_file(BASE_DIR.parent / ".env")
 
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
-# Nothing is signed or stored, so a fixed key would do no harm, but the server can set its own.
+# Nothing is signed or stored, so a new key on every start is fine.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or os.urandom(32).hex()
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.vercel.app").split(",")
 

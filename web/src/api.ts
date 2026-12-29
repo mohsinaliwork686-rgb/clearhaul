@@ -46,7 +46,7 @@ export interface Route {
   rank: number
   /** The main roads, such as I-80 W and US-40 W. */
   roads: string[]
-  /** "further north" when another route has the same main roads. */
+  /** "northern" and so on, when another route has the same main roads. */
   side: string
   miles: number
   seconds: number

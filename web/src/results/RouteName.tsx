@@ -32,7 +32,7 @@ export function RouteName({ route }: { route: Route }) {
         </Box>
       ))}
       <Box component="span" sx={{ fontSize: '0.875rem' }}>
-        {route.side}
+        {route.side && `${route.side} way`}
       </Box>
     </Box>
   )
