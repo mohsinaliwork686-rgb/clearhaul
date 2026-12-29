@@ -1,0 +1,50 @@
+.route-badge {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid #12344d;
+  border-radius: 50%;
+  background: #fff;
+  color: #12344d;
+  font: 700 14px/1 'Overpass Variable', sans-serif;
+  cursor: pointer;
+}
+.route-badge.chosen {
+  background: #12344d;
+  color: #fff;
+}
+.route-badge:focus-visible {
+  outline: 3px solid #4a90c4;
+  outline-offset: 2px;
+}
+.end-pin {
+  padding: 4px 10px 3px;
+  border-radius: 6px;
+  background: #12344d;
+  color: #fff;
+  font: 600 13px/1.3 'Overpass Variable', sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.end-pin::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 6px solid transparent;
+  border-top-color: #12344d;
+  border-bottom: 0;
+  content: '';
+  transform: translateX(-50%);
+}
+.maplibregl-map {
+  font-family: 'Overpass Variable', sans-serif;
+}
+.maplibregl-popup-content {
+  padding: 14px 16px 12px;
+  border-radius: 8px;
+}
+.maplibregl-popup-close-button {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+}
