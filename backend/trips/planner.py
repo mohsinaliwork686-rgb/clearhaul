@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from .errors import TripError
 from .ranking import explain, measure, rank, stretches
 from .risk import Assessment, Risk, Weather, assess
-from .routing import Route, find_routes
+from .routing import Route, find_routes, sides
 from .track import Point, simplify
 from .weather import Forecast, get_forecasts, snap
 
@@ -54,6 +54,7 @@ def plan_trip(
         for route, ms, cs in zip(routes, marks, checkpoints, strict=True)
     ]
     order = rank(exposures)
+    side = sides(routes)
     best = order[0]
     safe = exposures[best].miles[Risk.NO_TRAVEL] == 0
 
@@ -68,8 +69,8 @@ def plan_trip(
         else "Every route has a stretch where the rules say no travel at that hour. "
         "Try another departure time.",
         "routes": [
-            _route(i, order.index(i) + 1, routes[i], marks[i], checkpoints[i], exposures[i])
-            for i in order
+            _route(i, place, routes[i], side[i], marks[i], checkpoints[i], exposures[i])
+            for place, i in enumerate(order, start=1)
         ],
     }
 
@@ -116,14 +117,15 @@ def _checkpoints(
     return result
 
 
-def _route(i, place, route, marks, checkpoints, exposure) -> dict:
+def _route(i, place, route, side, marks, checkpoints, exposure) -> dict:
     track = route.track
     # About one screen pixel when the whole route is in view, so it looks the same and loads fast.
     tolerance = min(max(track.length / 69 / 4000, 0.0005), 0.004)
     return {
         "id": f"route-{i + 1}",
         "rank": place,
-        "name": " / ".join(route.roads) or f"Route {i + 1}",
+        "roads": route.roads or [f"Route {place}"],
+        "side": side,
         "miles": round(track.length, 1),
         "seconds": round(track.duration),
         "arrives": route.arrives.isoformat(),

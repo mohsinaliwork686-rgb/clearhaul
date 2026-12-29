@@ -27,7 +27,7 @@ def post(departs):
 
 def test_a_calm_day_recommends_the_fastest(services, post):
     plan = post().json()
-    assert [r["name"] for r in plan["routes"]] == ["I-80", "US-40", "US-26"]
+    assert [r["roads"][0] for r in plan["routes"]] == ["I-80", "US-40", "US-26"]
     assert plan["recommended"] == plan["routes"][0]["id"]
     assert plan["routes"][0]["risk_miles"] == [210, 0, 0, 0, 0]
 
@@ -42,13 +42,13 @@ def test_wind_on_the_direct_road_sends_a_heavy_truck_around(services, post):
     services.routes = services.routes[:2]
 
     heavy = post(load_lb=42_000).json()
-    assert heavy["routes"][0]["name"] == "US-40"
+    assert heavy["routes"][0]["roads"] == ["US-40"]
     direct = heavy["routes"][1]
     assert direct["risk_miles"][3] > 50, "35-44 mph is Severe above 40,000 lb"
     assert any(c["load_rule"] and c["cause"] == "wind" for c in direct["checkpoints"])
 
     light = post(load_lb=20_000).json()
-    direct = next(r for r in light["routes"] if r["name"] == "I-80")
+    direct = next(r for r in light["routes"] if r["roads"] == ["I-80"])
     assert direct["risk_miles"][3] == 0
     assert direct["risk_miles"][2] > 50, "and only High with a light load"
 
@@ -63,7 +63,7 @@ def test_weather_is_read_at_the_arrival_time(services, post, departs):
     start = post().json()["departs_unix"]
     services.weather_at = storm_until_two_hours_in
     cache.clear()
-    checkpoints = next(r for r in post().json()["routes"] if r["name"] == "I-80")["checkpoints"]
+    checkpoints = next(r for r in post().json()["routes"] if r["roads"] == ["I-80"])["checkpoints"]
     assert checkpoints[0]["risk"] == 4
     assert checkpoints[-1]["risk"] == 0
     assert [c["arrives_unix"] for c in checkpoints] == sorted(
@@ -82,7 +82,7 @@ def test_no_route_is_recommended_when_all_of_them_are_closed_by_wind(services, p
 
 @pytest.mark.parametrize(("every", "count"), [(10, 22), (25, 10), (50, 6)])
 def test_sampling_distance(services, post, every, count):
-    direct = next(r for r in post(every=every).json()["routes"] if r["name"] == "I-80")
+    direct = next(r for r in post(every=every).json()["routes"] if r["roads"] == ["I-80"])
     assert len(direct["checkpoints"]) == count
 
 
@@ -112,7 +112,28 @@ def test_near_copies_are_replaced_by_a_real_alternative(services, post, departs,
         return original(url, params, timeout)
 
     monkeypatch.setattr(httpx, "get", get)
-    assert [r["name"] for r in post().json()["routes"]] == ["I-80", "US-26"]
+    assert [r["roads"][0] for r in post().json()["routes"]] == ["I-80", "US-26"]
+
+
+def test_one_road_with_two_names_is_shown_once(services, post, departs):
+    route = services.routes[0]
+    street = {
+        "sectionType": "IMPORTANT_ROAD_STRETCH",
+        "importantRoadStretchIndex": 1,
+        "startPointIndex": 1,
+        "streetName": {"text": "Interstate Highway 80"},
+    }
+    services.routes = [route | {"sections": [*route["sections"], street]}]
+    assert post().json()["routes"][0]["roads"] == ["I-80"]
+
+
+def test_two_routes_on_the_same_road_say_which_is_which(services, post, departs):
+    services.routes = [
+        tomtom_route(departs, [(41.0, -105.0), (41.0, -109.0)], 4, 210, "I-80"),
+        tomtom_route(departs, [(41.0, -105.0), (42.5, -107.0), (41.0, -109.0)], 5, 290, "I-80"),
+        tomtom_route(departs, [(41.0, -105.0), (39.0, -107.0), (41.0, -109.0)], 6, 320, "US-40"),
+    ]
+    assert [r["side"] for r in post().json()["routes"]] == ["further south", "further north", ""]
 
 
 def test_changing_the_sampling_distance_keeps_the_routes(services, post):
@@ -180,7 +201,7 @@ def test_corridor(services, post):
     assert all(
         len(cell[k]) == 49 for cell in grid["cells"] for k in ("wind", "rain", "snow", "risk")
     )
-    assert grid["level_starts"]["wind"] == [25, 35, 45, 55]
+    assert grid["level_starts"]["wind"] == [25, 35, 35, 45]
     assert {r for cell in grid["cells"] for r in cell["risk"]} == {3}, (
         "the load rules apply here too"
     )

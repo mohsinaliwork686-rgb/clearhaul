@@ -4,6 +4,7 @@ import logging
 import math
 from dataclasses import dataclass
 from datetime import datetime
+from statistics import fmean
 
 import httpx
 from django.conf import settings
@@ -79,6 +80,30 @@ def shared_road(a: Track, b: Track) -> float:
 
     first, second = cells(a), cells(b)
     return len(first & second) / min(len(first), len(second))
+
+
+def sides(routes: list[Route]) -> list[str]:
+    """For routes on the same main roads, how to tell them apart: "further north" and so on."""
+    result = []
+    for route in routes:
+        same = [r for r in routes if r is not route and r.roads == route.roads]
+        result.append(_side_of(route.track, [r.track for r in same]) if same else "")
+    return result
+
+
+def _side_of(track: Track, others: list[Track]) -> str:
+    """Which way the middle of the track lies from the middle of the others."""
+
+    def middle(tracks: list[Track]) -> Point:
+        places = [t.position(t.length * n / 60) for t in tracks for n in range(61)]
+        return fmean(lat for lat, _ in places), fmean(lon for _, lon in places)
+
+    here, there = middle([track]), middle(others)
+    north = here[0] - there[0]
+    east = (here[1] - there[1]) * math.cos(math.radians(here[0]))
+    if abs(north) >= abs(east):
+        return "further north" if north > 0 else "further south"
+    return "further east" if east > 0 else "further west"
 
 
 def _side_points(track: Track) -> list[Point]:
@@ -163,6 +188,7 @@ def _main_roads(sections: list[dict]) -> tuple[str, ...]:
     for stretch in sorted(stretches, key=lambda s: s.get("importantRoadStretchIndex", 99)):
         numbers = [n["text"] for n in stretch.get("roadNumbers", [])]
         name = numbers[0] if numbers else stretch.get("streetName", {}).get("text", "")
+        name = name.replace("Interstate Highway ", "I-").replace("US Highway ", "US-")
         if name and name not in best and len(best) < 2:
             best[name] = stretch["startPointIndex"]
     return tuple(sorted(best, key=best.__getitem__))

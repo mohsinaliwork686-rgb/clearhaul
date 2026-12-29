@@ -45,13 +45,6 @@ WIND_NO_TRAVEL = 55  # at or above
 RAIN_NO_TRAVEL = 1.00  # above
 SNOW_NO_TRAVEL = 3.0  # above
 
-# Where each level after Low starts, for the map's legend.
-LEVEL_STARTS = {
-    "wind": (*WIND_STARTS, WIND_NO_TRAVEL),
-    "rain": (*RAIN_STARTS, RAIN_NO_TRAVEL),
-    "snow": (*SNOW_STARTS, SNOW_NO_TRAVEL),
-}
-
 HEAVY_LOAD_LB = 40_000  # above this, 35-44 mph is Severe
 LOADED_LB = 30_000  # above this, 45-54 mph is No Travel
 
@@ -81,6 +74,25 @@ def snow_risk(inches_per_hour: float) -> Risk:
     if inches_per_hour > SNOW_NO_TRAVEL:
         return Risk.NO_TRAVEL
     return _level(inches_per_hour, SNOW_STARTS)
+
+
+def level_starts(load_lb: float) -> dict[str, tuple[float, ...]]:
+    """Where Moderate, High, Severe and No Travel start, for the map's colours and legend.
+
+    With a heavy load a level can end up empty: above 40,000 lb, High and Severe both start at 35.
+    """
+    moderate, high, severe = WIND_STARTS
+    wind = (
+        moderate,
+        high,
+        high if load_lb > HEAVY_LOAD_LB else severe,
+        severe if load_lb > LOADED_LB else WIND_NO_TRAVEL,
+    )
+    return {
+        "wind": wind,
+        "rain": (*RAIN_STARTS, RAIN_NO_TRAVEL),
+        "snow": (*SNOW_STARTS, SNOW_NO_TRAVEL),
+    }
 
 
 def assess(weather: Weather, load_lb: float) -> Assessment:

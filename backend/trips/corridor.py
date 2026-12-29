@@ -3,7 +3,7 @@
 import math
 from collections.abc import Iterator, Sequence
 
-from .risk import LEVEL_STARTS, assess
+from .risk import assess, level_starts
 from .track import Point
 from .weather import get_forecasts
 
@@ -35,7 +35,7 @@ def corridor_weather(lines: Sequence[Sequence[Point]], departs_unix: int, load_l
         "grid": grid,
         "departs_unix": departs_unix,
         "hours": HOURS,
-        "level_starts": LEVEL_STARTS,
+        "level_starts": level_starts(load_lb),
         "cells": result,
     }
 
@@ -51,9 +51,19 @@ def _cells(lines: Sequence[Sequence[Point]]) -> tuple[float, list[tuple[int, int
         }
         beside = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
         cells = {(row + i, col + j) for row, col in on_road for i, j in beside}
+        cells |= _holes(cells)
         if len(cells) <= MAX_CELLS:
             return grid, sorted(cells)
         grid = round(grid * 1.08, 4)
+
+
+def _holes(cells: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """Single gaps between two routes, which would look like missing weather on the map."""
+    sides = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    beside = {(row + i, col + j) for row, col in cells for i, j in sides} - cells
+    return {
+        (row, col) for row, col in beside if sum((row + i, col + j) in cells for i, j in sides) >= 3
+    }
 
 
 def _walk(line: Sequence[Point], step: float) -> Iterator[Point]:

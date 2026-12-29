@@ -1,6 +1,6 @@
 import pytest
 
-from trips.risk import Risk, Weather, assess, rain_risk, snow_risk, wind_risk
+from trips.risk import Risk, Weather, assess, level_starts, rain_risk, snow_risk, wind_risk
 
 L, M, H, S, N = Risk
 
@@ -66,3 +66,10 @@ def test_says_when_the_load_made_it_worse():
 def test_gusts_are_shown_but_do_not_decide():
     gusty = Weather(wind_mph=20, gust_mph=70, rain_in_hr=0, snow_in_hr=0)
     assert assess(gusty, 45_000).risk == L
+
+
+@pytest.mark.parametrize("load_lb", [0, 30_000, 30_001, 40_000, 40_001, 80_000])
+def test_the_legend_says_the_same_as_the_rules(load_lb):
+    starts = level_starts(load_lb)["wind"]
+    for mph in range(0, 80):
+        assert sum(mph >= start for start in starts) == wind_risk(mph, load_lb), f"{mph} mph"
