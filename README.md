@@ -6,8 +6,6 @@ the brief, and recommends one with the reason.
 
 ![A trip from Sacramento to Salt Lake City that avoids the snow on Donner Pass](docs/screenshot.png)
 
-**Live:** LIVE_LINK
-
 ## What it does
 
 - Finds three clearly different truck routes with TomTom, for the weight of the loaded truck.
