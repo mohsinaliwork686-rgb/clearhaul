@@ -25,9 +25,9 @@ def corridor_weather(lines: Sequence[Sequence[Point]], departs_unix: int, load_l
             {
                 "row": cell[0],
                 "col": cell[1],
-                "wind": [round(w.wind_mph, 1) for w in hourly],
-                "rain": [round(w.rain_in_hr, 3) for w in hourly],
-                "snow": [round(w.snow_in_hr, 2) for w in hourly],
+                "wind": [w.wind_mph for w in hourly],
+                "rain": [w.rain_in_hr for w in hourly],
+                "snow": [w.snow_in_hr for w in hourly],
                 "risk": [assess(w, load_lb).risk for w in hourly],
             }
         )

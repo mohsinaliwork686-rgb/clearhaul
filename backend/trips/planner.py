@@ -9,14 +9,13 @@ from .ranking import explain, measure, rank, stretches, whole_miles
 from .risk import Assessment, Risk, Weather, assess
 from .routing import Route, find_routes, sides
 from .track import Point, simplify
-from .weather import Forecast, get_forecasts, snap
+from .weather import Forecast, get_forecasts, share
 
 # Open-Meteo's free service allows 600 places a minute. A plan stays under this many, which leaves
-# room for the heatmap. Only long trips at 10 miles need more than the first grid.
+# room for the heatmap. Only long trips at 10 miles come near it.
 MAX_PLACES = 390
 GRACE_SECONDS = 15 * 60  # leaving "now" shouldn't fail because the form was open for a while
 MAX_DAYS_AHEAD = 14
-GRIDS = (0.05, 0.1, 0.2, 0.3)  # degrees; 0.05 is about 3.5 miles
 
 PASSED = "The departure time has already passed. Pick a later one."
 
@@ -41,12 +40,13 @@ def plan_trip(
     last_arrival = max(r.departs.timestamp() + r.track.duration for r in routes)
 
     marks = [r.track.checkpoints(every) for r in routes]
-    places = [[r.track.position(m) for m in ms] for r, ms in zip(routes, marks, strict=True)]
-    grid = _grid_for([p for ps in places for p in ps])
-    forecasts = get_forecasts((snap(p, grid) for ps in places for p in ps), last_arrival)
+    places = [[_spot(r, m) for m in ms] for r, ms in zip(routes, marks, strict=True)]
+    shared = share([p for ps in places for p in ps], MAX_PLACES)
+    found = get_forecasts(shared.values(), last_arrival)
+    forecasts = {place: found[source] for place, source in shared.items()}
 
     checkpoints = [
-        _checkpoints(route, ms, ps, forecasts, grid, load_lb)
+        _checkpoints(route, ms, ps, forecasts, load_lb)
         for route, ms, ps in zip(routes, marks, places, strict=True)
     ]
     exposures = [
@@ -90,11 +90,9 @@ def _check_departure(departs: datetime) -> None:
         )
 
 
-def _grid_for(places: list[Point]) -> float:
-    for grid in GRIDS:
-        if len({snap(p, grid) for p in places}) <= MAX_PLACES:
-            return grid
-    return GRIDS[-1]
+def _spot(route: Route, mile: float) -> Point:
+    lat, lon = route.track.position(mile)
+    return round(lat, 4), round(lon, 4)  # about 30 feet
 
 
 def _checkpoints(
@@ -102,13 +100,12 @@ def _checkpoints(
     marks: list[float],
     places: list[Point],
     forecasts: dict[Point, Forecast],
-    grid: float,
     load_lb: float,
 ) -> list[Checkpoint]:
     start = route.departs.timestamp()
     result = []
     for mile, place in zip(marks, places, strict=True):
-        forecast = forecasts[snap(place, grid)]
+        forecast = forecasts[place]
         arrives = start + route.track.seconds_at(mile)
         weather = forecast.at(arrives)
         result.append(
@@ -151,10 +148,10 @@ def _route(i, place, route, side, marks, checkpoints, exposure) -> dict:
                 "lon": round(c.place[1], 5),
                 "arrives_unix": round(c.arrives),
                 "utc_offset": c.utc_offset,
-                "wind_mph": round(c.weather.wind_mph, 1),
-                "gust_mph": round(c.weather.gust_mph, 1),
-                "rain_in_hr": round(c.weather.rain_in_hr, 3),
-                "snow_in_hr": round(c.weather.snow_in_hr, 2),
+                "wind_mph": c.weather.wind_mph,
+                "gust_mph": c.weather.gust_mph,
+                "rain_in_hr": c.weather.rain_in_hr,
+                "snow_in_hr": c.weather.snow_in_hr,
                 "risk": c.assessment.risk,
                 "cause": c.assessment.cause,
                 "load_rule": c.assessment.load_rule,

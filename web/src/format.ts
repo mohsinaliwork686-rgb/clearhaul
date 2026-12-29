@@ -50,12 +50,6 @@ export function whole(value: number): string {
   return Math.round(value).toLocaleString('en-US')
 }
 
-/** Rain and snow: "0", "under 0.01" or "0.25". */
-export function inches(value: number): string {
-  if (value === 0) return '0'
-  return value < 0.01 ? '<0.01' : value.toFixed(2)
-}
-
 /** What the clock says in a time zone, some hours from now, as 2026-12-31T08:00. */
 export function clockIn(timezone: string, hoursAhead = 0): string {
   const at = new Date(Date.now() + hoursAhead * 3_600_000)

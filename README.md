@@ -69,7 +69,7 @@ needs no request, and one frame takes about 5 ms on an ordinary laptop.
 
 | Question | Decision |
 | --- | --- |
-| The table has gaps (34 to 35 mph) and shared limits (0.25 in/hr is in two columns) | A level runs until the next one starts, and a shared limit counts as the higher level. 34.9 mph is Moderate, 0.25 in/hr is High. |
+| The table has gaps (34 to 35 mph) and shared limits (0.25 in/hr is in two columns) | A level runs until the next one starts, and a shared limit counts as the higher level. 34.9 mph is Moderate, 0.25 in/hr is High. The page shows the same number that was rated. |
 | Wind or gusts? | The rules use the steady wind. Gusts are shown next to it but don't change the risk. |
 | Several kinds of weather at once | The worst one decides. |
 | How many miles does a checkpoint stand for? | The road that is closer to it than to any other checkpoint. |
@@ -83,10 +83,13 @@ needs no request, and one frame takes about 5 ms on an ordinary laptop.
 ## Limits
 
 - It covers the lower 48 states, and departures up to 14 days ahead.
-- Open-Meteo's free service allows 600 places a minute. On long trips nearby checkpoints share a
-  forecast and the heatmap grid gets wider, so one trip always fits. After several trips in the same
-  minute the page counts down and tries again by itself.
+- Open-Meteo's free service allows 600 places a minute and 5,000 an hour, which is about 15 trips an
+  hour. Very long trips share forecasts
+  between neighbouring checkpoints and get a wider heatmap grid, so one trip always fits. After several trips in the same
+  minute the page counts down and tries again by itself; for a longer wait it says how long.
 - TomTom plans for a general truck by weight. Height, length and hazardous cargo aren't asked for.
+- The heatmap is the wide picture: 17 to 100 miles between its places, depending on the trip. The risk
+  of a route always comes from the forecast at the checkpoint itself.
 - It is a planning aid. It doesn't know about closed roads or chain rules.
 
 ## Hosting

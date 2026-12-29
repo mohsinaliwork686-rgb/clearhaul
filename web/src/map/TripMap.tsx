@@ -9,11 +9,9 @@ import {
   NavigationControl,
   Popup,
   ScaleControl,
-  setWorkerUrl,
   type MapLayerMouseEvent,
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import './map.css'
 import type { Corridor, Measure, Plan, Trip } from '../api'
 import { duration, routeName, whole } from '../format'
@@ -21,8 +19,6 @@ import { LEVELS } from '../risk'
 import { CheckpointDetails } from './CheckpointDetails'
 import { HeatOverlay } from './HeatOverlay'
 import { addTripLayers, clearSpot, firstLabel, showRoutes, showTruck } from './layers'
-
-setWorkerUrl(workerUrl) // Vite moves the file, so the library can't find it on its own
 
 const STYLE = 'https://tiles.openfreemap.org/styles/positron'
 const LOWER_48: [number, number, number, number] = [-125, 24, -66, 50]

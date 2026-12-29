@@ -60,6 +60,7 @@ class FakeServices:
     def __init__(self, departs):
         self.calls = []
         self.weather_status = 200
+        self.weather_headers = {}
         self.routes = [
             tomtom_route(departs, [(41.0, -105.0), (41.0, -109.0)], 4, 210, "I-80"),
             tomtom_route(
@@ -80,7 +81,9 @@ class FakeServices:
         if "tomtom" in url:
             return httpx.Response(200, json={"routes": self.routes}, request=request)
         if self.weather_status != 200:
-            return httpx.Response(self.weather_status, json={}, request=request)
+            return httpx.Response(
+                self.weather_status, headers=self.weather_headers, json={}, request=request
+            )
         return httpx.Response(200, json=self._forecasts(params), request=request)
 
     def _forecasts(self, params):

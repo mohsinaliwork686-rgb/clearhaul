@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -14,7 +14,9 @@ interface Props {
   onCheckpoint: (index: number) => void
 }
 
-export function Results({ plan, selected, onSelect, checkpoint, onCheckpoint }: Props) {
+/** Remembered, so moving the weather slider doesn't draw the route cards again. */
+export const Results = memo(function Results(props: Props) {
+  const { plan, selected, onSelect, checkpoint, onCheckpoint } = props
   const [listOpen, setListOpen] = useState(false)
   const best = plan.routes.find(({ id }) => id === plan.recommended)
   return (
@@ -55,4 +57,4 @@ export function Results({ plan, selected, onSelect, checkpoint, onCheckpoint }: 
       </Typography>
     </Box>
   )
-}
+})

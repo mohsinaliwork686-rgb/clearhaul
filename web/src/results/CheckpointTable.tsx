@@ -6,7 +6,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import type { Checkpoint } from '../api'
-import { dayTime, inches, whole } from '../format'
+import { dayTime, whole } from '../format'
 import { RiskChip } from './RiskChip'
 
 interface Props {
@@ -57,9 +57,9 @@ export function CheckpointTable({ checkpoints, open, onOpen }: Props) {
             >
               <TableCell align="right">{whole(point.mile)}</TableCell>
               <TableCell>{dayTime(point.arrives_unix, point.utc_offset)}</TableCell>
-              <TableCell align="right">{whole(point.wind_mph)}</TableCell>
-              <TableCell align="right">{inches(point.rain_in_hr)}</TableCell>
-              <TableCell align="right">{inches(point.snow_in_hr)}</TableCell>
+              <TableCell align="right">{point.wind_mph}</TableCell>
+              <TableCell align="right">{point.rain_in_hr}</TableCell>
+              <TableCell align="right">{point.snow_in_hr}</TableCell>
               <TableCell>
                 <RiskChip risk={point.risk} />
               </TableCell>

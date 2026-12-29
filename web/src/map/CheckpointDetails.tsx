@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { Checkpoint } from '../api'
-import { dayTime, inches, whole } from '../format'
+import { dayTime, whole } from '../format'
 import { riskReason } from '../risk'
 import { RiskChip } from '../results/RiskChip'
 
@@ -9,9 +9,9 @@ import { RiskChip } from '../results/RiskChip'
 export function CheckpointDetails({ point }: { point: Checkpoint }) {
   const gusts = point.gust_mph > point.wind_mph + 1 ? `, gusts ${whole(point.gust_mph)}` : ''
   const rows = [
-    ['Wind', `${whole(point.wind_mph)} mph${gusts}`],
-    ['Rain', `${inches(point.rain_in_hr)} in/hr`],
-    ['Snow', `${inches(point.snow_in_hr)} in/hr`],
+    ['Wind', `${point.wind_mph} mph${gusts}`],
+    ['Rain', `${point.rain_in_hr} in/hr`],
+    ['Snow', `${point.snow_in_hr} in/hr`],
   ]
   return (
     <Box sx={{ color: 'text.primary', minWidth: 200 }}>
