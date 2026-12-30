@@ -26,7 +26,11 @@ export function CheckpointTable({ checkpoints, open, onOpen }: Props) {
       <Table
         size="small"
         stickyHeader
-        sx={{ '& td, & th': { px: 1, whiteSpace: 'nowrap' }, '& th': { fontWeight: 700, whiteSpace: 'normal', lineHeight: 1.25 } }}
+        sx={{
+          '& td, & th': { px: '3px', whiteSpace: 'nowrap', fontSize: '0.8125rem' },
+          '& th': { fontWeight: 700, whiteSpace: 'normal', lineHeight: 1.25 },
+          '& td > span': { px: 0.75, fontSize: '0.75rem' },
+        }}
       >
         <TableHead>
           <TableRow>
