@@ -42,7 +42,9 @@ export function check(draft: Draft): { errors: Errors; ready: Trip | null } {
   if (draft.loadLb.trim() === '' || !(loadLb >= 0 && loadLb <= MAX_LOAD))
     errors.loadLb = 'Enter a weight from 0 to 80,000 lb'
 
-  const zone = origin?.timezone ?? 'America/Chicago'
+  // A street address comes without a time zone. Pacific is the last one to reach a time, so it never
+  // refuses a time that is still fine; the server knows the real zone and checks again.
+  const zone = origin?.timezone ?? 'America/Los_Angeles'
   if (!departs) errors.departs = 'Pick a date and time'
   else if (departs < clockIn(zone, -0.25)) errors.departs = 'This time has already passed at the origin'
   else if (departs > clockIn(zone, DAYS_AHEAD * 24))
