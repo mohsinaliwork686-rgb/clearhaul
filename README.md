@@ -4,6 +4,8 @@ Clearhaul helps a truck driver pick the safest route. It compares three truck ro
 each stretch will have **when the truck gets there**, using the load weight and the risk rules from
 the brief, and recommends one with the reason.
 
+**Live: [clearhaul-psi.vercel.app](https://clearhaul-psi.vercel.app)**
+
 ![A trip from Sacramento to Salt Lake City that avoids the snow on Donner Pass](docs/screenshot.png)
 
 ## What it does
