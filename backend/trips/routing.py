@@ -41,7 +41,8 @@ def find_routes(
     key = f"routes:{origin}:{destination}:{departs.isoformat()}:{load_lb}".replace(" ", "")
     if kept := cache.get(key):
         return kept
-    found = _ask([origin, destination], departs, load_lb, alternatives=WANTED + 1)
+    # Just enough alternatives: each extra one makes TomTom take a second or two longer.
+    found = _ask([origin, destination], departs, load_lb, alternatives=WANTED - 1)
     if not found:
         raise NoRoute("No truck route was found between these places.")
 
